@@ -525,8 +525,9 @@ export function IngestPanel() {
           {/* The ML gap is stated on the surface that would otherwise imply it. */}
           <p className="flex items-start gap-2 rounded-md border border-status-medium/25 bg-status-medium/[0.05] px-3 py-2 text-2xs leading-relaxed text-text-secondary">
             <Info size={12} className="mt-0.5 shrink-0 text-status-medium" aria-hidden="true" />
-            <span className="font-semibold text-text-primary">ML ENGINE — NOT LOADED.</span> Detection
-            is rule-based only. No model is trained, so the machine-learning factor contributes 0, the
+            <span className="font-semibold text-text-primary">ML ENGINE — UNAVAILABLE.</span> Detection
+            is rule-based only: the model scores network-flow files rather than host logs, and the live
+            ML service is not running in this session. So the machine-learning factor contributes 0, the
             anomaly factor uses the rule-derived heuristic, and the attainable maximum score is 75 of
             100. Alerts are labelled <span className="mono">rule</span> rather than combined. Scores
             here are identical to those produced before the ML layer existed.

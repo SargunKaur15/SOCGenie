@@ -90,13 +90,27 @@ export function Initializing({ onEnter }: { onEnter: () => void }) {
           <div className="mt-5 border-t border-border pt-5">
             {ready ? (
               <div className="animate-fade-in">
-                <p className="mb-1 text-center text-2xs font-semibold uppercase tracking-wider text-status-success">
-                  All system checks passed
-                </p>
-                <p className="mb-4 text-center text-sm text-text-secondary">
-                  <span className="font-medium text-text-primary">SOCGenie is ready.</span>{" "}
-                  <span className="text-text-muted">The security operations environment is fully initialized.</span>
-                </p>
+                {checks.every((c) => c.status === "ok") ? (
+                  <>
+                    <p className="mb-1 text-center text-2xs font-semibold uppercase tracking-wider text-status-success">
+                      All system checks passed
+                    </p>
+                    <p className="mb-4 text-center text-sm text-text-secondary">
+                      <span className="font-medium text-text-primary">SOCGenie is ready.</span>{" "}
+                      <span className="text-text-muted">The security operations environment is fully initialized.</span>
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="mb-1 text-center text-2xs font-semibold uppercase tracking-wider text-status-medium">
+                      Ready with limitations
+                    </p>
+                    <p className="mb-4 text-center text-sm text-text-secondary">
+                      <span className="font-medium text-text-primary">SOCGenie is ready.</span>{" "}
+                      <span className="text-text-muted">Services marked above are unavailable; everything else is operational.</span>
+                    </p>
+                  </>
+                )}
                 <button
                   type="button"
                   autoFocus

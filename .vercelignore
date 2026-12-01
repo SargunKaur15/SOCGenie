@@ -1,0 +1,17 @@
+# Keep local-only and heavy folders out of a Vercel CLI upload.
+# (GitHub-connected deployments only ever see tracked files.)
+/.venv
+.env
+.env.*
+!.env.example
+/models
+/datasets
+/ml
+/docs
+*.log
+/.claude
+/frontend/.claude
+/frontend/dist
+/server/dist
+node_modules
+/frontend/node_modules

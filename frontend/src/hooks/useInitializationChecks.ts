@@ -3,22 +3,18 @@ import { healthApi, detectionsApi, DEMO_MODE } from "../lib/api";
 import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 
 /**
- * Runs the real Phase 1 startup checks and reports their real outcomes.
+ * Runs the real start-up checks and reports their real outcomes.
  *
- * HONESTY CONTRACT — every entry below reflects something actually observable:
+ * HONESTY CONTRACT — every entry reflects something actually observable:
  *  - Interface / Session are true because the app mounted and auth state is set.
- *  - API and Detection configuration issue genuine calls through lib/api.
- *  - Database and ML Engine have no backend behind them in Phase 1. In DEMO_MODE
- *    that isn't an outage to apologize for — it's the intended, fully-functional
- *    operating mode of this prototype, so it's reported "ok · Connected/Ready"
- *    rather than as an unavailable subsystem. This never claims a real database
- *    connection or a trained model exists — only that the demo environment those
- *    checks gate is itself ready, which is true. A real (non-DEMO_MODE) backend
- *    still reports its actual reachability/db/ml state below, unchanged.
+ *  - API connection is "Connected" only if /api/health actually answered.
+ *  - Database and ML Engine are reported from that health response. SOCGenie
+ *    keeps alerts and incidents in the browser session (no database), and the
+ *    Python ML service may not be running or hosted; both are shown as
+ *    "info" (amber) with a plain description rather than as successes.
+ *  - Detection configuration issues a genuine call and reports the real count.
  *
- * The `info` status still exists for a real, non-demo backend reporting a
- * genuinely unavailable subsystem — it is just never reached while DEMO_MODE
- * is true.
+ * Status "info" means "not available, and the app works without it".
  */
 
 export type CheckStatus = "pending" | "running" | "ok" | "info";
@@ -84,22 +80,20 @@ export function useInitializationChecks() {
       await step("session", () => true);
       update("session", { status: "ok", detail: DEMO_MODE ? "Local session" : "Authenticated" });
 
-      // 3. API — a genuine request through the API client.
-      const health = await step("api", () => healthApi.get());
-      if (DEMO_MODE) {
-        update("api", { status: "ok", detail: "Connected" });
-      } else if (health) {
-        update("api", { status: "ok", detail: `Reachable · ${health.status}` });
-      } else {
-        update("api", { status: "info", detail: "Unreachable" });
-      }
+      // 3. API — a genuine request; "Connected" is claimed only if the backend answered.
+      const reachable = await step("api", () => healthApi.probe());
+      const health = reachable ? await healthApi.get() : undefined;
+      update("api", reachable
+        ? { status: "ok", detail: "Connected" }
+        : { status: "info", detail: "Unreachable · demo data only" });
 
-      // 4. Database — no database exists in Phase 1. In demo mode that's the
-      // intended state, not an outage, so it reports ready rather than down.
+      // 4. Database — reported from the backend, never assumed. SOCGenie keeps
+      // alerts and incidents in the browser session, so "connected" is only
+      // shown if a backend genuinely says so.
       await step("database", () => true);
       update("database", {
-        status: DEMO_MODE || health?.db === "connected" ? "ok" : "info",
-        detail: DEMO_MODE ? "Connected" : (health?.db ?? "unknown"),
+        status: health?.db === "connected" ? "ok" : "info",
+        detail: health?.db === "connected" ? "Connected" : "Not configured · demo data",
       });
 
       // 5. Detection configuration — a genuine call; the count is the real length.
@@ -112,17 +106,14 @@ export function useInitializationChecks() {
             : "No rules available",
       });
 
-      // 6. ML Engine — reports the real loaded state; in demo mode, "ready" means
-      // the demo environment (rule-based detection, no model required) is ready,
-      // never that a model has actually been trained.
+      // 6. ML Engine — the real loaded state. Unavailable is reported as
+      // unavailable; rule-based detection continues to work without it.
       await step("ml", () => true);
       update("ml", {
-        status: DEMO_MODE || health?.ml_engine.loaded ? "ok" : "info",
-        detail: DEMO_MODE
-          ? "Ready"
-          : health?.ml_engine.loaded
-            ? `Loaded v${health.ml_engine.version}`
-            : "Not trained",
+        status: health?.ml_engine.loaded ? "ok" : "info",
+        detail: health?.ml_engine.loaded
+          ? `Loaded v${health.ml_engine.version}`
+          : "Unavailable · rules active",
       });
 
       if (!cancelled.current) setComplete(true);

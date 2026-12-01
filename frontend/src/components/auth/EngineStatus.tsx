@@ -15,7 +15,7 @@ export function EngineStatus() {
     { label: "Rule Engine", state: "ACTIVE", tone: "success" as const, live: true },
     mlLoaded
       ? { label: "ML Engine", state: "LOADED", tone: "success" as const, live: true }
-      : { label: "ML Engine", state: "NOT TRAINED", tone: "warning" as const, live: false },
+      : { label: "ML Engine", state: "UNAVAILABLE", tone: "warning" as const, live: false },
   ];
 
   const dot = { success: "bg-status-success", warning: "bg-status-medium" };

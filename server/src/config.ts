@@ -92,6 +92,17 @@ function resolveProvider(): { provider: ProviderName; apiKey: string | null } {
   return { provider: "none", apiKey: null };
 }
 
+/** Origins Vercel itself assigns to this deployment (production domain,
+ *  deployment URL, branch URL). They come from Vercel's own system variables,
+ *  not from user input, so same-origin browser calls work without editing
+ *  ALLOWED_ORIGINS for every deployment. Empty when not running on Vercel. */
+function vercelOrigins(): string[] {
+  return [process.env.VERCEL_PROJECT_PRODUCTION_URL, process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]
+    .map((h) => h?.trim())
+    .filter((h): h is string => Boolean(h))
+    .map((h) => `https://${h}`);
+}
+
 export function loadConfig(): ServerConfig {
   const { provider, apiKey } = resolveProvider();
   const demoCreds = resolveDemoCredentials();
@@ -116,10 +127,13 @@ export function loadConfig(): ServerConfig {
     demoAnalystPassword: demoCreds.analyst,
     demoAdminPassword: demoCreds.admin,
     demoCredentialCollision: demoCreds.collision,
-    allowedOrigins: (process.env.ALLOWED_ORIGINS?.trim() || "http://localhost:5173,http://127.0.0.1:5173")
-      .split(",")
-      .map((o) => o.trim())
-      .filter(Boolean),
+    allowedOrigins: [
+      ...(process.env.ALLOWED_ORIGINS?.trim() || "http://localhost:5173,http://127.0.0.1:5173")
+        .split(",")
+        .map((o) => o.trim())
+        .filter(Boolean),
+      ...vercelOrigins(),
+    ],
     maxProviderBytes: intFromEnv("MAX_PROVIDER_BYTES", 256 * 1024),
   };
 }

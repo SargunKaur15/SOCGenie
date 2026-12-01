@@ -100,7 +100,7 @@ export function Settings() {
               description="Locally trained scikit-learn models — Random Forest and Isolation Forest"
               control={
                 <Badge tone={health?.ml_engine.loaded ? "success" : "warning"}>
-                  {health?.ml_engine.loaded ? `Loaded v${health.ml_engine.version}` : "Not trained"}
+                  {health?.ml_engine.loaded ? `Loaded v${health.ml_engine.version}` : "Unavailable"}
                 </Badge>
               }
             />

@@ -3,6 +3,17 @@ import * as fx from "../data/fixtures";
 import type { HealthStatus } from "../types";
 
 export const healthApi = {
+  /** True only when the backend actually answers /api/health. Unlike get(), this
+   *  never substitutes a fixture, so start-up checks can report the truth. */
+  probe: async (): Promise<boolean> => {
+    try {
+      const res = await fetch("/api/health");
+      return res.ok;
+    } catch {
+      return false;
+    }
+  },
+
   /**
    * Fetched same-origin through the Vite proxy so it works regardless of
    * VITE_API_BASE_URL. The generic `request()` helper returns a fixture in

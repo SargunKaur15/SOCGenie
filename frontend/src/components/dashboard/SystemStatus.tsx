@@ -24,7 +24,7 @@ export function SystemStatus() {
     { label: "Rule Engine", value: "Active", state: "active" },
     {
       label: "ML Detection Engine",
-      value: health?.ml_engine.loaded ? `Loaded v${health.ml_engine.version}` : "Not trained",
+      value: health?.ml_engine.loaded ? `Loaded v${health.ml_engine.version}` : "Unavailable",
       state: health?.ml_engine.loaded ? "active" : "pending",
     },
     {

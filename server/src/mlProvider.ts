@@ -21,6 +21,12 @@ const ML_PORT = process.env.SOCGENIE_ML_PORT?.trim() || "8000";
 const ML_BASE = `http://127.0.0.1:${ML_PORT}`;
 const DEFAULT_TIMEOUT_MS = 5000;
 
+/** On Vercel the Python ML service is not part of the deployment, so there is
+ *  nothing to call. Reporting that directly is both faster and more honest
+ *  than attempting a localhost connection that can never succeed. */
+const ML_NOT_HOSTED = "The ML service is not hosted in this deployment.";
+const mlNotHosted = (): boolean => Boolean(process.env.VERCEL);
+
 export interface MlPrediction {
   index: number;
   label: string;
@@ -93,6 +99,7 @@ function parsePredictions(raw: unknown, expected: number): MlPrediction[] | null
 }
 
 export async function mlStatus(timeoutMs = 2000): Promise<MlResult> {
+  if (mlNotHosted()) return unavailable(ML_NOT_HOSTED);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -137,6 +144,7 @@ export async function scoreFlows(
 ): Promise<MlResult> {
   if (flows.length === 0) return unavailable("No flows supplied.");
   if (flows.length > 500) return unavailable("Too many flows in one request.");
+  if (mlNotHosted()) return unavailable(ML_NOT_HOSTED);
 
   const controller = new AbortController();
   const timeout = Math.min(cfg?.providerTimeoutMs ?? DEFAULT_TIMEOUT_MS, DEFAULT_TIMEOUT_MS);
